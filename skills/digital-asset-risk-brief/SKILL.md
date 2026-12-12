@@ -6,8 +6,8 @@ description: Produce a meeting-ready structural risk brief for digital asset pos
 # Digital Asset Risk Brief
 
 Produce a one-page structural risk summary for digital asset positions in a
-client portfolio. This skill works alongside the Financial Advisors plugin
-and requires the ACI connector (mcp.aethoncredit.com) to be enabled.
+client portfolio. This skill requires the ACI connector
+(mcp.aethoncredit.com), which this plugin configures, to be enabled.
 
 ## When to use
 
@@ -34,34 +34,40 @@ Risk Indicators and position mapping require a Professional or Enterprise plan.
 
 If the advisor provides positions directly, use those.
 
-Otherwise, check what portfolio connectors the advisor has enabled in this
-session. Claude has access to all tools from every connected source — the
-Financial Advisors plugin's platform connectors and the ACI connector coexist.
-To discover available portfolio tools:
+Otherwise, check whether the advisor has a portfolio or custody connector
+enabled in this session. This plugin does not include one, and no specific
+portfolio platform has been tested with this skill. To discover available
+portfolio tools:
 
-1. Check the tool list for connectors from custody and portfolio platforms:
-   Schwab, Orion, Addepar, Envestnet, iCapital, Vanguard, BlackRock,
-   SS&C Black Diamond, wealth.com, Wealthbox.
-2. If portfolio/holdings tools are available from any of these, call them
-   to retrieve the advisor's client holdings. Each platform uses its own
-   tool names — search for tools containing "holdings", "positions",
-   "accounts", or "portfolio" from the connected platforms.
-3. If no portfolio connector is available, ask the advisor to list their
-   client's digital asset positions (ticker, provider name, or identifier).
+1. Check the session's tool list for tools from a connected portfolio or
+   custody platform whose names refer to "holdings", "positions",
+   "accounts", or "portfolio".
+2. If such tools are available and the advisor has authorised their use,
+   call them to retrieve the client's holdings.
+
+If no portfolio connector is available, ask the advisor to provide their
+client's digital asset positions directly (ticker, provider name, or
+other supported identifier).
+
+Send ACI only the identifiers needed for matching. Do not pass client
+names, account numbers, quantities, or market values to the ACI connector;
+if you use `position_ref`, make it an opaque reference.
 
 From the retrieved or provided holdings, filter for:
 - Digital asset ETPs (Bitcoin ETFs, Ether ETFs, digital asset index funds) — these are
   the most common digital asset positions in advisor portfolios. The ETP wrapper
   is familiar; the structural risk underneath (custody model, authorised-participant
   access, insurance terms, creation/redemption arrangements) is not. ACI's
-  Digital Asset ETP module (M9) covers this.
+  Digital Asset ETP module (`digital_asset_etp`) covers this.
 - Digital asset lending or yield positions
 - Stablecoin holdings or yield products
 - Any position the advisor flags as digital-asset-related
 
 Collect the identifiers available: ticker + MIC, FIGI, LEI, provider name,
-or chain + contract address. ISINs and CUSIPs are not accepted by ACI —
-if only those are available, use the provider name via provider_slug instead.
+or chain + contract address. ISINs and CUSIPs are not accepted by ACI. If only
+those identifiers are available for a position, leave it unresolved and report
+it in the Unresolved Positions section. Do not guess a provider slug from the
+security name — an incorrect match produces wrong risk data.
 
 ### Step 2: Map positions to ACI providers
 
@@ -79,6 +85,7 @@ resolve_exposures({
 Each position returns one of:
 - **resolved**: matched to an ACI provider with risk_band, score, and snapshot_id
 - **ambiguous**: multiple candidates — use module_hint to narrow
+- **withheld**: the provider's indicator is withheld — no value or band
 - **uncovered**: ACI does not cover this provider
 - **out_of_scope**: the identifier type is outside ACI's framework
 
@@ -114,8 +121,10 @@ Positions assessed: [N resolved] of [N total]
 [Provider Name] — [Module]
 Risk Band: [LOW / MEDIUM / ELEVATED / HIGH]
 Risk Indicator: [score]/100
-Key criteria: [top 2-3 criteria driving the score]
-Evidence date: [snapshot date]
+Top criteria by weighted contribution: [2-3 criteria with highest
+weighted_contribution values, as returned by get_provider_detail]
+Snapshot ID: [snapshot_id, as returned by resolve_exposures]
+Last certified: [last_certified, as returned by get_provider_detail]
 
 [repeat for each resolved position]
 
@@ -134,7 +143,8 @@ Same underlying asset, different operating structures.
 
 ─── UNRESOLVED POSITIONS ───
 
-[Position]: [reason — uncovered / ambiguous / out_of_scope]
+[Position]: [reason — withheld / uncovered / ambiguous / out_of_scope /
+            identifier not accepted (ISIN or CUSIP only)]
 
 ─── PORTFOLIO COMPOSITE ───
 (only if assess_portfolio_risk was called)
@@ -166,6 +176,10 @@ ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs fo
   The advisor decides how to use the data.
 - Never use advisory language ("should", "recommend", "suggest") when
   describing ACI outputs or what the advisor ought to do with them.
+- When listing criteria in the brief, report the criterion name and its
+  weighted_contribution value as returned by get_provider_detail. Do not
+  infer why a criterion is high or low — report the value and let the
+  advisor interpret.
 - If resolve_exposures returns "withheld" for a position, state that the
   indicator is withheld and do not speculate on the reason.
 - Always include the limitations section. Import the footer line verbatim.
