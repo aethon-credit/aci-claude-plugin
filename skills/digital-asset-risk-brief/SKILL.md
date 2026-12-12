@@ -24,7 +24,7 @@ and requires the ACI connector (mcp.aethoncredit.com) to be enabled.
 ## Required connector
 
 The ACI connector must be enabled in the advisor's Claude connectors
-(Settings → Connectors, or `claude mcp add aci https://mcp.aethoncredit.com/mcp --transport http`).
+(Settings → Connectors, or follow the setup guide at [aethoncredit.com/docs/claude-connector](https://aethoncredit.com/docs/claude-connector)).
 Catalogue access (list_modules, search_providers) works without sign-in.
 Risk Indicators and position mapping require a Professional or Enterprise plan.
 

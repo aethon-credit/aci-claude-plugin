@@ -9,7 +9,7 @@ A Claude plugin for the Aethon Credit Intelligence connector. It declares the co
 - From the connector directory: listing pending — this will be updated here once ACI is live in the directory.
 
 **Claude Code**
-- The connector: `claude mcp add --transport http aethon-credit-intelligence https://mcp.aethoncredit.com/mcp`
+- The connector: follow the setup guide at [aethoncredit.com/docs/claude-connector](https://aethoncredit.com/docs/claude-connector).
 - The plugin, with the skill: marketplace listing pending — this will be updated here once the plugin is published.
 
 No sign-in is needed to connect. The first time Claude calls a tool that needs an account, the user is asked to sign in with their Aethon Credit Intelligence account.
