@@ -70,16 +70,10 @@ security name — an incorrect match produces wrong risk data.
 
 ### Step 2: Map positions to ACI providers
 
-Call `resolve_exposures` with the collected positions:
-
-```
-resolve_exposures({
-  positions: [
-    { identifiers: [{ type: "ticker_mic", ticker: "IBIT", mic: "XNAS" }] },
-    { identifiers: [{ type: "provider_slug", value: "ledn" }] }
-  ]
-})
-```
+Call `resolve_exposures` with the collected positions. Each position carries a
+list of `identifiers`: for example a listed ticker with its market identifier
+code (`type: "ticker_mic"`, `ticker: "IBIT"`, `mic: "XNAS"`), or a known ACI
+provider slug (`type: "provider_slug"`, `value: "ledn"`).
 
 Each position returns one of:
 - **resolved**: matched to an ACI provider with risk_band, score, and snapshot_id
@@ -107,54 +101,46 @@ in the brief.
 
 ### Step 4: Produce the brief
 
-Format the output as a structured risk brief:
+Format the output as a structured risk brief with these sections, in this order.
+Square brackets mark values to fill from the tool results.
 
-```
-DIGITAL ASSET RISK BRIEF
-Client: [name or reference]
-Date: [today]
-Positions assessed: [N resolved] of [N total]
+**DIGITAL ASSET RISK BRIEF**
+- Client: [name or reference]
+- Date: [today]
+- Positions assessed: [N resolved] of [N total]
 
-─── RESOLVED POSITIONS ───
+**Resolved positions** — for each resolved position:
+- [Provider Name] — [Module]
+- Risk Band: [LOW / MEDIUM / ELEVATED / HIGH]
+- Risk Indicator: [score]/100
+- Top criteria by weighted contribution: [2-3 criteria with the highest
+  weighted_contribution values, as returned by get_provider_detail]
+- Snapshot ID: [snapshot_id, as returned by resolve_exposures]
+- Last certified: [last_certified, as returned by get_provider_detail]
 
-[Provider Name] — [Module]
-Risk Band: [LOW / MEDIUM / ELEVATED / HIGH]
-Risk Indicator: [score]/100
-Top criteria by weighted contribution: [2-3 criteria with highest
-weighted_contribution values, as returned by get_provider_detail]
-Snapshot ID: [snapshot_id, as returned by resolve_exposures]
-Last certified: [last_certified, as returned by get_provider_detail]
+**ETP structural comparison** — only if two or more ETP positions are resolved:
 
-[repeat for each resolved position]
+| | [ETP 1] | [ETP 2] |
+|---|---|---|
+| Custody model | [value] | [value] |
+| Insurance terms | [value] | [value] |
+| AP access | [value] | [value] |
+| Creation/redemption | [value] | [value] |
+| Tracking/expenses | [value] | [value] |
+| Risk Indicator | [score]/100 | [score]/100 |
 
-─── ETP STRUCTURAL COMPARISON ───
-(only if multiple ETP positions are resolved)
+Then the line: "Same underlying asset, different operating structures."
 
-                      [ETP 1]          [ETP 2]
-Custody model         [value]          [value]
-Insurance terms       [value]          [value]
-AP access             [value]          [value]
-Creation/redemption   [value]          [value]
-Tracking/expenses     [value]          [value]
-Risk Indicator        [score]/100      [score]/100
+**Unresolved positions** — for each: [Position]: [reason — withheld / uncovered /
+ambiguous / out_of_scope / identifier not accepted (ISIN or CUSIP only)]
 
-Same underlying asset, different operating structures.
+**Portfolio composite** — only if assess_portfolio_risk was called:
+- Composite score: [score]/100
+- Concentration flags: [any warnings from the composite]
+- Note: The composite is an analytical aggregate of individual Risk Indicators
+  and allocation weights. It is not a certified ACI Risk Indicator.
 
-─── UNRESOLVED POSITIONS ───
-
-[Position]: [reason — withheld / uncovered / ambiguous / out_of_scope /
-            identifier not accepted (ISIN or CUSIP only)]
-
-─── PORTFOLIO COMPOSITE ───
-(only if assess_portfolio_risk was called)
-
-Composite score: [score]/100
-Concentration flags: [any warnings from the composite]
-Note: The composite is an analytical aggregate of individual Risk Indicators
-and allocation weights. It is not a certified ACI Risk Indicator.
-
-─── LIMITATIONS ───
-
+**Limitations**
 - ACI Risk Indicators are computed under ACI Framework v1.0 and reflect
   structural risk based on publicly available evidence
 - Indicators are read-only analytical outputs for independent analysis
@@ -162,8 +148,7 @@ and allocation weights. It is not a certified ACI Risk Indicator.
 - Risk Indicators do not constitute investment advice or a recommendation
   to buy, sell, or hold any position
 
-[classification_anchor, exactly as returned by the tools]
-```
+End the brief with the classification anchor, exactly as returned by the tools.
 
 ## Rules
 

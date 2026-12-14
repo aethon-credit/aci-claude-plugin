@@ -120,79 +120,25 @@ Rules:
 
 ## Examples
 
-Values are shown as `{{tokens}}`: the tools supply them.
+Names in `{{braces}}` stand for values the user or the tools supply. Every tool result also carries `disclosure`, `classification_anchor` and `methodology_url`; quote them exactly as returned.
 
-**"Which ACI modules are there?"** → `list_modules`. Below Professional, signed out included:
+**"Which ACI modules are there?"** → `list_modules`. Below Professional, signed out included, each entry in `data` has `code`, `name` and `description`. Where the plan includes them (Professional and above), each module adds `provider_count` and `criteria_count`.
 
-```json
-{
-  "data": [
-    { "code": "{{module_code}}", "name": "{{module_name}}", "description": "{{module_description}}" }
-  ],
-  "disclosure": "{{disclosure}}",
-  "classification_anchor": "{{classification_anchor}}",
-  "methodology_url": "{{methodology_url}}"
-}
-```
+**"Which providers are in the stablecoin yield module?"** → `search_providers` with `module: "stablecoin"`. Below Professional, signed out included, each row in `data` has `name` and `module` only. On Professional and above, each row adds `slug`, `score`, `risk_band` and `subtype`, and `risk_band` (e.g. `"MEDIUM"`) filters by band. Below Professional, the `risk_band` filter returns a refusal that names the Professional plan.
 
-Where the plan includes them (Professional and above), each module adds `provider_count` and `criteria_count`.
+**"What is the ACI Risk Indicator for {{provider_name}}?"** → `get_risk_score` (Professional and above). `data` holds `provider_name`, `module`, `score`, `risk_band`, `hard_caps_applied` (a list, empty when no cap applied), `confidence_level`, `last_certified` and `methodology_version`. The result also carries `scope_note`, which reads:
 
-**"Which providers are in the stablecoin yield module?"** → `search_providers` with `module: "stablecoin"`. Below Professional, signed out included:
+> This response contains only the fields in data. ACI returned no reasons, drivers or explanations for any score, band or criterion beyond those fields.
 
-```json
-{
-  "data": [
-    { "name": "{{provider_name}}", "module": "stablecoin" }
-  ],
-  "disclosure": "{{disclosure}}",
-  "classification_anchor": "{{classification_anchor}}",
-  "methodology_url": "{{methodology_url}}"
-}
-```
-
-On Professional and above, each row adds `slug`, `score`, `risk_band` and `subtype`, and `risk_band` (e.g. `"MEDIUM"`) filters by band. Below Professional, the `risk_band` filter returns a refusal that names the Professional plan.
-
-**"What is the ACI Risk Indicator for {{provider_name}}?"** → `get_risk_score` (Professional and above)
-
-```json
-{
-  "data": {
-    "provider_name": "{{provider_name}}",
-    "module": "{{module_code}}",
-    "score": "{{indicator_value}}",
-    "risk_band": "{{risk_band}}",
-    "hard_caps_applied": [],
-    "confidence_level": "{{confidence_level}}",
-    "last_certified": "{{last_certified}}",
-    "methodology_version": "{{methodology_version}}"
-  },
-  "scope_note": "This response contains only the fields in data. ACI returned no reasons, drivers or explanations for any score, band or criterion beyond those fields.",
-  "disclosure": "{{disclosure}}",
-  "classification_anchor": "{{classification_anchor}}",
-  "methodology_url": "{{methodology_url}}"
-}
-```
-
-**"Compare {{provider_a}} and {{provider_b}}."** → `compare_providers` (Professional and above). `data` holds `providers` and `comparison_matrix`:
-
-```json
-{
-  "comparison_matrix": {
-    "criteria": { "{{criterion_key}}": { "{{slug_a}}": { "label": "{{criterion_label}}", "score": "{{criterion_value}}", "weight": "{{criterion_weight}}", "weighted_contribution": "{{weighted_contribution}}" } } },
-    "score": { "{{slug_a}}": "{{indicator_value_a}}", "{{slug_b}}": "{{indicator_value_b}}" },
-    "risk_band": { "{{slug_a}}": "{{risk_band_a}}", "{{slug_b}}": "{{risk_band_b}}" }
-  }
-}
-```
+**"Compare {{provider_a}} and {{provider_b}}."** → `compare_providers` (Professional and above). `data` holds `providers` and `comparison_matrix`. In `comparison_matrix`, `criteria` maps each criterion key to, for each provider slug, its `label`, `score`, `weight` and `weighted_contribution`; `score` and `risk_band` map each provider slug to its indicator value and band.
 
 **"Assess an allocation: {{weight_a}} in {{provider_a}}, {{weight_b}} in {{provider_b}}."** → `assess_portfolio_risk` (Professional and above). `data` holds `composite_score`, `risk_band`, `per_provider_scores` (each: `provider_slug`, `provider_name`, `module`, `score`, `risk_band`, `weight`, `weighted_contribution`, `status`) and the portfolio fields in the tools table. Quote the composite note above when you show it.
 
-**A tool above the user's plan**, e.g. `get_risk_score` on the Sandbox plan:
+**A tool above the user's plan**, e.g. `get_risk_score` on the Sandbox plan, returns a refusal that begins:
 
-```text
-FORBIDDEN: 'get_risk_score' is available on the Professional plan and above (current plan: Sandbox). {{plans_pointer}}
-{{classification_anchor}}
-```
+> FORBIDDEN: 'get_risk_score' is available on the Professional plan and above (current plan: Sandbox).
+
+followed by a pointer to the plans and the classification anchor. Report it as returned.
 
 ## References
 
