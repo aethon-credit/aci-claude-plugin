@@ -1,6 +1,6 @@
 # Methodology
 
-The methodology is published at https://aethoncredit.com/methodology; every tool result links it in `methodology_url`. For anything beyond the fields below, point the user there. Do not summarise or explain the methodology yourself.
+The methodology is published on the Aethon Credit Intelligence website; every tool result links it in `methodology_url`. For anything beyond the fields below, give the user that link as returned. Do not summarise or explain the methodology yourself.
 
 - **Framework.** ACI Framework v1.0. `get_risk_score` returns it in `methodology_version`.
 - **Determinism.** Risk Indicator calculations are deterministic when the approved inputs, methodology version and configuration are held constant.

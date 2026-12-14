@@ -6,8 +6,8 @@ description: Produce a meeting-ready structural risk brief for digital asset pos
 # Digital Asset Risk Brief
 
 Produce a one-page structural risk summary for digital asset positions in a
-client portfolio. This skill requires the ACI connector
-(mcp.aethoncredit.com), which this plugin configures, to be enabled.
+client portfolio. This skill requires the ACI connector, which this plugin
+configures, to be enabled.
 
 ## When to use
 
@@ -23,8 +23,7 @@ client portfolio. This skill requires the ACI connector
 
 ## Required connector
 
-The ACI connector must be enabled in the advisor's Claude connectors
-(Settings → Connectors, or follow the setup guide at [aethoncredit.com/docs/claude-connector](https://aethoncredit.com/docs/claude-connector)).
+The ACI connector must be enabled in the advisor's Claude connectors.
 Catalogue access (list_modules, search_providers) works without sign-in.
 Risk Indicators and position mapping require a Professional or Enterprise plan.
 
@@ -163,7 +162,7 @@ and allocation weights. It is not a certified ACI Risk Indicator.
 - Risk Indicators do not constitute investment advice or a recommendation
   to buy, sell, or hold any position
 
-ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis
+[classification_anchor, exactly as returned by the tools]
 ```
 
 ## Rules

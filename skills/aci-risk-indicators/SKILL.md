@@ -9,13 +9,11 @@ description: Use when the user asks about Aethon Credit Intelligence (ACI) Risk 
 
 > ACI Risk Indicators are model-derived quantitative analytics outputs produced under the ACI Framework v1.0 using defined inputs and publicly available data. Outputs are designed to support independent analysis within professional and institutional decision-making processes.
 
-Every tool result carries this classification anchor in `classification_anchor`:
-
-> ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis
+Every tool result carries a classification anchor in `classification_anchor`. It reads "ACI Framework v1.0", then the Aethon Credit Intelligence website address, then "Quantitative risk analytics outputs for independent analysis". Quote it exactly as the tool returns it; never retype it.
 
 ## The tools
 
-The ACI connector (`https://mcp.aethoncredit.com/mcp`) has seven read-only tools.
+The ACI connector that this plugin configures has seven read-only tools.
 
 | Tool | Inputs | What `data` holds |
 |---|---|---|
@@ -116,9 +114,9 @@ Rules:
   > This portfolio assessment is a computed analytical output based on individual provider Risk Indicators. It is not a certified ACI Risk Indicator.
 
 - If `risk_band` is null, report no band. Never assign one.
-- Report a refusal as returned. If it names a plan, point the user to aethoncredit.com/pricing.
+- Report a refusal as returned. If it names a plan, point the user to the Plans page on the Aethon Credit Intelligence website.
 - Keep to the vocabulary in `references/language.md`.
-- End every answer that shows ACI output with the classification anchor.
+- End every answer that shows ACI output with the classification anchor, exactly as returned.
 
 ## Examples
 
@@ -131,9 +129,9 @@ Values are shown as `{{tokens}}`: the tools supply them.
   "data": [
     { "code": "{{module_code}}", "name": "{{module_name}}", "description": "{{module_description}}" }
   ],
-  "disclosure": "ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis",
-  "classification_anchor": "ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis",
-  "methodology_url": "https://aethoncredit.com/methodology"
+  "disclosure": "{{disclosure}}",
+  "classification_anchor": "{{classification_anchor}}",
+  "methodology_url": "{{methodology_url}}"
 }
 ```
 
@@ -146,9 +144,9 @@ Where the plan includes them (Professional and above), each module adds `provide
   "data": [
     { "name": "{{provider_name}}", "module": "stablecoin" }
   ],
-  "disclosure": "ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis",
-  "classification_anchor": "ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis",
-  "methodology_url": "https://aethoncredit.com/methodology"
+  "disclosure": "{{disclosure}}",
+  "classification_anchor": "{{classification_anchor}}",
+  "methodology_url": "{{methodology_url}}"
 }
 ```
 
@@ -169,9 +167,9 @@ On Professional and above, each row adds `slug`, `score`, `risk_band` and `subty
     "methodology_version": "{{methodology_version}}"
   },
   "scope_note": "This response contains only the fields in data. ACI returned no reasons, drivers or explanations for any score, band or criterion beyond those fields.",
-  "disclosure": "ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis",
-  "classification_anchor": "ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis",
-  "methodology_url": "https://aethoncredit.com/methodology"
+  "disclosure": "{{disclosure}}",
+  "classification_anchor": "{{classification_anchor}}",
+  "methodology_url": "{{methodology_url}}"
 }
 ```
 
@@ -192,8 +190,8 @@ On Professional and above, each row adds `slug`, `score`, `risk_band` and `subty
 **A tool above the user's plan**, e.g. `get_risk_score` on the Sandbox plan:
 
 ```text
-FORBIDDEN: 'get_risk_score' is available on the Professional plan and above (current plan: Sandbox). See aethoncredit.com/pricing.
-ACI Framework v1.0 · aethoncredit.com · Quantitative risk analytics outputs for independent analysis
+FORBIDDEN: 'get_risk_score' is available on the Professional plan and above (current plan: Sandbox). {{plans_pointer}}
+{{classification_anchor}}
 ```
 
 ## References
